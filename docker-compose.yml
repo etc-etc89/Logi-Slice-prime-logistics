@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  frontend:
+    build:
+      context: ./frontend-new
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend-new/.env
+    environment:
+      - REACT_APP_NODEJS_BACKEND_URL=http://localhost:5001
+
+  backend-nodejs:
+    build:
+      context: ./backend-nodejs
+      dockerfile: Dockerfile.backend.nodejs
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./backend-nodejs/.env
+    environment:
+      - PORT=5001
+      - PYTHON_BACKEND_URL=http://backend-python:5002
+      - FRONTEND_URL=http://frontend:3000
+      - WEBHOOK_PUBLIC_URL=http://backend-nodejs:5001
+
+  backend-python:
+    build:
+      context: ./backend-python
+      dockerfile: Dockerfile.backend.python
+    ports:
+      - "5002:5002"
+    env_file:
+      - ./backend-python/.env
+    environment:
+      - PORT=5002
+      - NODEJS_BACKEND_URL=http://backend-nodejs:5001
